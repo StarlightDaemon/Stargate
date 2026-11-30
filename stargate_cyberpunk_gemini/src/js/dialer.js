@@ -205,6 +205,20 @@ class CipherDialer {
 
     // Stage 1: BUILDUP (1800ms)
     this.stage = 'buildup';
+    const startBuildup = performance.now();
+    const buildupDuration = 1800;
+    const breakthroughDuration = 600;
+    // Schedule both boundaries at activation so a late first callback cannot shift the second.
+    this.buildupTimer = setTimeout(() => {
+      if (this.stage !== 'buildup') return;
+      cancelAnimationFrame(this.buildupFrame);
+      if (window.CipherRing) window.CipherRing.buildupProgress = 1;
+      this.triggerBreakthrough();
+    }, buildupDuration);
+    this.breakthroughTimer = setTimeout(() => {
+      if (this.stage === 'breakthrough') this.enterSustainedActive();
+    }, buildupDuration + breakthroughDuration);
+
     if (this.dom.gateContainer) {
       this.dom.gateContainer.className = 'gate-buildup';
     }
@@ -219,9 +233,6 @@ class CipherDialer {
     this.updateUI();
 
     // Progress tick for buildup
-    const startBuildup = performance.now();
-    const buildupDuration = 1800;
-
     const tickBuildup = () => {
       if (this.stage !== 'buildup') return;
       const elapsed = performance.now() - startBuildup;
@@ -232,12 +243,6 @@ class CipherDialer {
     };
     // Rendering follows browser frames. The activation sequence has its own clock.
     this.buildupFrame = requestAnimationFrame(tickBuildup);
-    this.buildupTimer = setTimeout(() => {
-      if (this.stage !== 'buildup') return;
-      cancelAnimationFrame(this.buildupFrame);
-      if (window.CipherRing) window.CipherRing.buildupProgress = 1;
-      this.triggerBreakthrough();
-    }, buildupDuration);
   }
 
   // Stage 2: BREAKTHROUGH
@@ -259,11 +264,6 @@ class CipherDialer {
     if (window.AppLogger) window.AppLogger.log('BREACH', 'STAGE 2/3: PERIMETER BREACH ACHIEVED // APERTURE OPENED');
 
     this.updateUI();
-
-    // Transition to Stage 3: SUSTAINED ACTIVE after 600ms
-    this.breakthroughTimer = setTimeout(() => {
-      if (this.stage === 'breakthrough') this.enterSustainedActive();
-    }, 600);
   }
 
   // Stage 3: SUSTAINED ACTIVE
