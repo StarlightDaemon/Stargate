@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Cancel and restart a site plan
+
+- A cancelled preset stops drawing into the next address. Choosing another plan immediately after Cancel now produces exactly its eight symbols and eight lock marks.
+
 ### Explicit preset approval
 
 - Completing a site plan now leaves the eight-symbol address ready for APPROVE / ENGAGE. Releasing a review hold also leaves the terminal waiting for that action. The operator reference now names this step for both manual and preset addresses.

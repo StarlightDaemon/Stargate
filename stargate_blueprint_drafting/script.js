@@ -161,9 +161,9 @@ function handleSymbolSelect(symbol, btnElement) {
 async function handleQuickDial(sequence) {
     if (isConnected || isDialing) return;
     
-    // Reset safely without triggering disengage audio or clearing isDialing
-    isConnected = false;
-    currentAddress = [];
+    // Disengage replaces the buffer. Only this preset may finish drafting it.
+    const presetAddress = [];
+    currentAddress = presetAddress;
     updateBufferDisplay();
     lockPointsContainer.innerHTML = '';
     drawingStatus.textContent = "DRAFT";
@@ -182,7 +182,6 @@ async function handleQuickDial(sequence) {
     btnEngage.disabled = true;
     
     for (let i = 0; i < sequence.length; i++) {
-        if (!isDialing) break; // Interrupted by disengage
         const symbol = sequence[i];
         
         // Find button
@@ -199,6 +198,7 @@ async function handleQuickDial(sequence) {
         playDraftingSound();
         
         await new Promise(r => setTimeout(r, 400));
+        if (currentAddress !== presetAddress) return;
     }
     
     if (isDialing && currentAddress.length === MAX_ADDRESS_LENGTH) {

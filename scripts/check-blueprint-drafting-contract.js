@@ -106,12 +106,19 @@ async function main(args = process.argv.slice(2)) {
           assertDraft(await state(page), 8, true);
           await holdReleaseEngage(page, viewport.height + "p-manual-" + cadenceMs + "ms", result);
         }
-        // Default hold is off. A completed site plan must wait for an Engage click.
+        // Restart during the first preset's 400ms gap. Only the new plan may append glyphs.
         await click(page, ".qd-btn");
+        assert.ok((await state(page)).count < 8);
+        await click(page, "#btn-disengage");
+        const secondPlan = "#qd-tier1 .qd-btn:nth-child(2)";
+        const expected = await page.$eval(secondPlan + " span:last-child", span => span.textContent.slice(1, -1));
+        await click(page, secondPlan);
         await page.waitForFunction(() => !document.getElementById("btn-engage").disabled, { timeout: 10000 });
         await delay(500);
         const ready = await state(page);
         assertDraft(ready, 8, false);
+        assert.equal(await page.$eval("#address-buffer", node => node.textContent), expected);
+        assert.equal(await page.$$eval("#lock-points-container > g", locks => locks.length), 8);
         await click(page, "#btn-engage");
         const approved = await state(page);
         assert.equal(approved.status, "APPROVED");
