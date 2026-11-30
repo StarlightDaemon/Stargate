@@ -1,6 +1,6 @@
 {
   "scope": "Targeted reconciliation of the existing saved inventory; no new inventory or all-green claim.",
-  "reconciledDate": "2026-11-08",
+  "reconciledDate": "2026-11-30",
   "inventoryProvenance": {
     "commit": "8c3f718c3e31cd19c169c7cf87ab2feeee7242c1",
     "date": "2026-11-07",
@@ -8,9 +8,9 @@
   },
   "counts": {
     "activeTargets": 57,
-    "registeredTargets": 47,
+    "registeredTargets": 49,
     "recordedHarnessPaths": 62,
-    "targetsWithoutRecordedOriginalHarness": 11
+    "targetsWithoutRecordedOriginalHarness": 8
   },
   "releaseGate": {
     "merge": "HOLD",
@@ -30,11 +30,8 @@
     "stargate_heliacal_ring",
     "stargate_heliora_annulus",
     "stargate_high_magic",
-    "stargate_lowmagic_gemini",
     "stargate_meridian_ring",
-    "stargate_modern",
-    "stargate_retro",
-    "stargate_rushlight_gemini"
+    "stargate_modern"
   ],
   "targets": [
     {
@@ -1235,20 +1232,24 @@
     },
     {
       "exhibit": "stargate_lowmagic_gemini",
-      "originalHarnessPresence": "absent",
+      "originalHarnessPresence": "recovered from the original ignored verification evidence",
       "originalSuiteAcceptance": "UNVERIFIED until explicit fresh original evidence, or FAIL where preserved failure is documented",
       "registration": {
         "qualification": "established",
-        "scope": "supplementary-only"
+        "scope": "original-suite-preservation"
       },
       "lastReported": {
-        "status": "PASS",
-        "scope": "Reported automated preservation qualification, not full acceptance",
-        "run": 42509607423,
-        "job": 128819587843,
-        "url": "https://github.com/StarlightDaemon/Stargate/actions/runs/42509607423/job/128819587843"
+        "status": "UNVERIFIED",
+        "reason": "The recovered asserted suite is routed; require a fresh hosted result for this draft head."
       },
-      "harnesses": [],
+      "harnesses": [
+        {
+          "path": "scripts/fixtures/lowmagic-gemini/e2e_verify.mjs",
+          "kind": "original-suite",
+          "adapter": "scripts/check-recovered-originals.js",
+          "originalAssertionSuite": true
+        }
+      ],
       "checks": [
         {
           "command": "node scripts/check-secondary-security.js stargate_lowmagic_gemini",
@@ -1257,9 +1258,28 @@
             "test/secondary-security/stargate_lowmagic_gemini/legacy/result.json",
             "test/secondary-security/stargate_lowmagic_gemini/shared/result.json"
           ]
+        },
+        {
+          "command": "node scripts/check-recovered-originals.js stargate_lowmagic_gemini",
+          "qualification": "established",
+          "artifacts": [
+            "test/lowmagic-original/report.json"
+          ]
         }
       ],
-      "supplementaryCommand": "node scripts/verify.js --exhibit stargate_lowmagic_gemini --http --browser"
+      "supplementaryCommand": "node scripts/verify.js --exhibit stargate_lowmagic_gemini --http --browser",
+      "previousReports": [
+        {
+          "status": "PASS",
+          "scope": "Reported automated preservation qualification, not full acceptance",
+          "run": 42509607423,
+          "job": 128819587843,
+          "url": "https://github.com/StarlightDaemon/Stargate/actions/runs/42509607423/job/128819587843"
+        }
+      ],
+      "recoveredHarnessPaths": [
+        "scripts/fixtures/lowmagic-gemini/e2e_verify.mjs"
+      ]
     },
     {
       "exhibit": "stargate_lumina_grove",
@@ -1852,35 +1872,74 @@
     },
     {
       "exhibit": "stargate_retro",
-      "originalHarnessPresence": "absent",
+      "originalHarnessPresence": "recorded",
       "originalSuiteAcceptance": "UNVERIFIED until explicit fresh original evidence, or FAIL where preserved failure is documented",
       "registration": {
-        "qualification": "no-original-suite",
-        "scope": "supplementary-only"
+        "qualification": "established",
+        "scope": "original-suite-preservation"
       },
       "lastReported": {
         "status": "UNVERIFIED",
-        "reason": "No original harness recorded; supplementary load checks cannot establish an original suite pass."
+        "reason": "Awaiting the first registered hosted run. Local 09f3615 evidence passed 35/35 original checks at both 1080p and 4K."
       },
-      "harnesses": [],
-      "checks": [],
+      "harnesses": [
+        {
+          "path": "stargate_retro/js/bench.js",
+          "kind": "original-suite",
+          "adapter": "scripts/check-remaining-harnesses.js",
+          "originalAssertionSuite": true
+        }
+      ],
+      "checks": [
+        {
+          "command": "node scripts/check-remaining-harnesses.js stargate_retro",
+          "qualification": "established",
+          "artifacts": [
+            "test/remaining-harnesses/stargate_retro/result.json"
+          ]
+        }
+      ],
       "supplementaryCommand": "node scripts/verify.js --exhibit stargate_retro --http --browser"
     },
     {
       "exhibit": "stargate_rushlight_gemini",
-      "originalHarnessPresence": "absent",
+      "originalHarnessPresence": "recovered from the original ignored verification evidence",
       "originalSuiteAcceptance": "UNVERIFIED until explicit fresh original evidence, or FAIL where preserved failure is documented",
       "registration": {
-        "qualification": "no-original-suite",
-        "scope": "supplementary-only"
+        "qualification": "established",
+        "scope": "original-suite-preservation"
       },
       "lastReported": {
         "status": "UNVERIFIED",
-        "reason": "No original harness recorded; supplementary load checks cannot establish an original suite pass."
+        "reason": "The recovered asserted suite is routed; require a fresh hosted result for this draft head."
       },
-      "harnesses": [],
-      "checks": [],
-      "supplementaryCommand": "node scripts/verify.js --exhibit stargate_rushlight_gemini --http --browser"
+      "harnesses": [
+        {
+          "path": "scripts/fixtures/rushlight-gemini/run-test-suite.js",
+          "kind": "original-suite",
+          "adapter": "scripts/check-recovered-originals.js",
+          "originalAssertionSuite": true
+        }
+      ],
+      "checks": [
+        {
+          "command": "node scripts/check-recovered-originals.js stargate_rushlight_gemini",
+          "qualification": "established",
+          "artifacts": [
+            "test/rushlight-original/report.json"
+          ]
+        }
+      ],
+      "supplementaryCommand": "node scripts/verify.js --exhibit stargate_rushlight_gemini --http --browser",
+      "previousReports": [
+        {
+          "status": "UNVERIFIED",
+          "reason": "No original harness recorded; supplementary load checks cannot establish an original suite pass."
+        }
+      ],
+      "recoveredHarnessPaths": [
+        "scripts/fixtures/rushlight-gemini/run-test-suite.js"
+      ]
     },
     {
       "exhibit": "stargate_seismic_triangulation",

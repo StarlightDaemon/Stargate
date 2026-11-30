@@ -7,7 +7,7 @@ const entry = { exhibit: "controlled-fixture", qualification: "established", sco
 const spec = { kind: "mode", mode: "shared", originalSuite: { kind: "status", path: "originalSuiteStatus" } };
 const execution = document => [{ id: "fixture", code: 0, artifacts: [{ ...spec, source: "controlled-fixture.json", snapshot: "snapshot.json", document }] }];
 test("registry covers exact package/browser targets and preserves known failed originals", () => {
-  assert.equal(registry.length, 47); assert.equal(new Set(registry.map(item => item.exhibit)).size, 47);
+  assert.equal(registry.length, 49); assert.equal(new Set(registry.map(item => item.exhibit)).size, 49);
   for (const item of registry) for (const step of item.steps) { assert.ok(fs.existsSync(path.join(ROOT, item.exhibit))); assert.ok(fs.existsSync(path.join(ROOT, step.script))); assert.ok(step.timeoutMs > 0); }
   assert.deepEqual(getSuite("stargate_cyberpunk_gemini").steps[0].args, ["--exhibit", "stargate_cyberpunk_gemini"]);
   assert.equal(getSuite("stargate_cathedral_oculus").qualification, "established");

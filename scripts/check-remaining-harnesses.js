@@ -6,6 +6,7 @@ const { selectExhibit, startPreview } = require("./preview.js"), { request } = r
 const ROOT = path.resolve(__dirname, ".."), OUTPUT = path.join(ROOT, "test/remaining-harnesses"), BASE = "8c3f718c3e31cd19c169c7cf87ab2feeee7242c1";
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const TARGETS = [
+  { name: "stargate_retro", file: "js/bench.js", kind: "embedded-bench", scope: "original-suite" },
   { name: "stargate_celestial_astrolabe", file: "test_e2e.js", kind: "cdp-observations", completion: "ALL TESTS COMPLETED SUCCESSFULLY!", scope: "original-observational-harness" },
   { name: "stargate_darkpool_router", file: "tests/test_suite.js", kind: "cjs", entry: "runTestSuite", completion: "ALL VALENCE-9 VERIFICATION TESTS PASSED PERFECTLY!", scope: "original-suite" },
   { name: "stargate_lumina_grove", file: "puppeteer_test.js", kind: "iife", completion: "SUCCESS: Completed 2 full cycles cleanly.", scope: "original-suite" },
@@ -14,7 +15,7 @@ const TARGETS = [
   { name: "stargate_bibliographic_depository", file: "test_simulated_browser.js", kind: "scaffold", completion: "Simulated Browser Logic Tests Complete", scope: "unused-mock-scaffold-only" },
   { name: "stargate_solarpunk_conservatory", file: "test/capture.mjs", kind: "capture", completion: "wrote", scope: "original-preview-capture-tool" }
 ];
-const NO_ORIGINAL_SUITES = ["aethergate", "astro_pavilion", "bureaucratic_mainframe", "heliacal_ring", "heliora_annulus", "high_magic", "meridian_ring", "modern", "retro", "rushlight_gemini"].map(name => "stargate_" + name);
+const NO_ORIGINAL_SUITES = ["aethergate", "astro_pavilion", "bureaucratic_mainframe", "heliacal_ring", "heliora_annulus", "high_magic", "meridian_ring", "modern"].map(name => "stargate_" + name);
 function original(target) {
   const source = execFileSync("git", ["show", BASE + ":" + target.name + "/" + target.file], { cwd: ROOT, encoding: "utf8" });
   assert.equal(source.replace(/\r\n/g, "\n"), fs.readFileSync(path.join(ROOT, target.name, target.file), "utf8").replace(/\r\n/g, "\n"), "Original harness unchanged: " + target.name);
@@ -37,7 +38,7 @@ function compile(target, url) {
     const start = source.indexOf("async function run() {"), end = source.lastIndexOf("\nrun();"); assert.ok(start > 0 && end > start);
     return new Function("resolveChrome", "spawn", "PORT", "path", "os", "sleep", "fetchJson", "CDPClient", "console", source.slice(start, end) + "\nreturn run();");
   }
-  if (target.kind === "diagnostic") return null; // Executed by its unchanged browser module.
+  if (["diagnostic", "embedded-bench"].includes(target.kind)) return null; // Executed by its unchanged browser module.
   source = source.replace(/http:\/\/(?:localhost|127\.0\.0\.1):\d+/g, url)
     .replace(/^import (.+?) from ['"](.+?)['"];?\r?$/gm, "const $1 = require('$2');");
   if (target.kind === "cjs") { const end = source.lastIndexOf("\n" + target.entry + "();"); assert.ok(end > 0); source = source.slice(0, end) + "\nreturn " + target.entry + "();"; }
@@ -106,6 +107,33 @@ async function qualify(browser, target) {
         page.screenshot = options => { if (options?.path) { const file = artifacts.safe(options.path); fs.mkdirSync(path.dirname(file), { recursive: true }); options = { ...options, path: file }; } return screenshot(options); };
         return page;
       };
+      if (target.kind === "embedded-bench") {
+        const expectedNames = [...source.matchAll(/check\('([^']+)'/g)].map(match => match[1]);
+        // The final guard has two source branches with the same name.
+        const orderedNames = [...new Set(expectedNames)];
+        assert.equal(orderedNames.length, 35);
+        result.viewports = [];
+        for (const [width, height] of [[1920, 1080], [3840, 2160]]) {
+          const page = await newPage();
+          try {
+            await page.setViewport({ width, height });
+            await page.goto(server.url, { waitUntil: "networkidle0" });
+            // Each run starts with an empty saved-trace store.
+            await page.evaluate(() => localStorage.clear());
+            await page.reload({ waitUntil: "networkidle0" });
+            const bench = await page.evaluate(() => window.__augur.bench("all"));
+            result.viewports.push({ width, height, ...bench });
+            assert.deepEqual(bench.results.map(row => row.name), orderedNames);
+            assert.equal(bench.total, 35);
+            assert.equal(bench.pass, bench.total);
+            assert.ok(bench.results.every(row => row.pass === true));
+            assert.equal(bench.results.at(-1).info, "", "Recall guard exercised a retained slot");
+          } finally {
+            await page.close();
+          }
+        }
+        return;
+      }
       if (target.kind === "diagnostic") { result.supplementary = await diagnostic(await newPage(), server.url, folder); return; }
       if (target.kind === "cdp-observations") {
         const page = await newPage(); await page.goto(server.url, { waitUntil: "networkidle0" }); const session = await page.createCDPSession();
