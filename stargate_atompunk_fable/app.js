@@ -530,6 +530,9 @@
       }
     } else if (S.stage === 'buildup') {
       const p = clamp01(el / T_BUILD), flick = 0.85 + 0.15 * Math.sin(t / 23);
+      // The energized aperture stays visible between pulses of the central glow.
+      ctx.fillStyle = 'rgba(72,227,210,0.10)';
+      ctx.fillRect(0, 0, W, W);
       const rad = 20 + 130 * p;
       const g = ctx.createRadialGradient(c, c, 0, c, c, rad);
       g.addColorStop(0, 'rgba(255,233,176,' + ((0.2 + 0.8 * p) * flick).toFixed(3) + ')');
