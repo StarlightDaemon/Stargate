@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Explicit preset approval
+
+- Completing a site plan now leaves the eight-symbol address ready for APPROVE / ENGAGE. Releasing a review hold also leaves the terminal waiting for that action. The operator reference now names this step for both manual and preset addresses.
+
 ### Shared source preview — 2026-11-08
 
 **Performed by:** Codex maintenance session.

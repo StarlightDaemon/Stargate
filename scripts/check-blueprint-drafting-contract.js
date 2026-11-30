@@ -106,6 +106,19 @@ async function main(args = process.argv.slice(2)) {
           assertDraft(await state(page), 8, true);
           await holdReleaseEngage(page, viewport.height + "p-manual-" + cadenceMs + "ms", result);
         }
+        // Default hold is off. A completed site plan must wait for an Engage click.
+        await click(page, ".qd-btn");
+        await page.waitForFunction(() => !document.getElementById("btn-engage").disabled, { timeout: 10000 });
+        await delay(500);
+        const ready = await state(page);
+        assertDraft(ready, 8, false);
+        await click(page, "#btn-engage");
+        const approved = await state(page);
+        assert.equal(approved.status, "APPROVED");
+        assert.equal(approved.active, true);
+        await click(page, "#btn-disengage");
+        assertDraft(await state(page), 0, false);
+        result.cycles.push({ cycle: viewport.height + "p-preset-unheld", ready, approved, currentContractStatus: "PASS" });
         // Also qualify the held preset path used by the historical failing suites.
         await click(page, ".slider"); await click(page, ".qd-btn");
         await page.waitForFunction(() => document.getElementById("drawing-status").textContent === "REVIEW HOLD", { timeout: 10000 });
@@ -115,7 +128,7 @@ async function main(args = process.argv.slice(2)) {
       } finally { await context.close(); }
     }
     assert.deepEqual(result.pageErrors, []); assert.deepEqual(result.resources, []);
-    assert.equal(result.cycles.length, 8, "Six manual and two preset pointer cycles");
+    assert.equal(result.cycles.length, 10, "Six manual and four preset pointer cycles");
     assert.deepEqual(Object.fromEntries(SOURCE_FILES.map(file => [file, hash(file)])), sources, "Source, original suites and operator warning unchanged");
     result.status = "PASS"; result.currentContractStatus = "PASS";
   } catch (error) { result.status = "FAIL"; result.currentContractStatus = "FAIL"; result.error = error.stack; process.exitCode = 1; }

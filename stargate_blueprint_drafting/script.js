@@ -203,7 +203,7 @@ async function handleQuickDial(sequence) {
     
     if (isDialing && currentAddress.length === MAX_ADDRESS_LENGTH) {
         btnEngage.disabled = false;
-        checkFinalization();
+        updateReviewStatus();
     }
     isDialing = false;
 }
@@ -326,18 +326,14 @@ function disengage(playSound = true) {
     }
 }
 
-// Watch Review Hold toggle to allow finalization if disabled after dialing
-toggleReviewHold.addEventListener('change', () => {
-    if (!toggleReviewHold.checked && currentAddress.length === MAX_ADDRESS_LENGTH && isConnected) {
-        // Just remove the alert text if it was held, though actually it doesn't finalize automatically unless click engage
-    } else if (toggleReviewHold.checked && currentAddress.length === MAX_ADDRESS_LENGTH && !isConnected) {
-        drawingStatus.textContent = "REVIEW HOLD";
-        drawingStatus.style.color = "var(--alert-color)";
-    } else if (!toggleReviewHold.checked && currentAddress.length === MAX_ADDRESS_LENGTH && !isConnected) {
-        drawingStatus.textContent = "DRAFT";
-        drawingStatus.style.color = "var(--line-color)";
-    }
-});
+function updateReviewStatus() {
+    if (isConnected || currentAddress.length !== MAX_ADDRESS_LENGTH) return;
+    const held = toggleReviewHold.checked;
+    drawingStatus.textContent = held ? "REVIEW HOLD" : "DRAFT";
+    drawingStatus.style.color = held ? "var(--alert-color)" : "var(--line-color)";
+}
+
+toggleReviewHold.addEventListener('change', updateReviewStatus);
 
 // Run Init
 document.addEventListener('DOMContentLoaded', init);
