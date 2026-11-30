@@ -24,6 +24,7 @@ class CipherDialer {
     this.isAutoDialing = false;
     this.autoDialTimer = null;
     this.buildupTimer = null;
+    this.buildupFrame = null;
     this.breakthroughTimer = null;
 
     // Safety Interlock: MUST default to RELEASED!
@@ -227,14 +228,16 @@ class CipherDialer {
       const progress = Math.min(1.0, elapsed / buildupDuration);
       if (window.CipherRing) window.CipherRing.buildupProgress = progress;
 
-      if (elapsed < buildupDuration) {
-        requestAnimationFrame(tickBuildup);
-      } else {
-        // Stage 2: BREAKTHROUGH (600ms)
-        this.triggerBreakthrough();
-      }
+      if (elapsed < buildupDuration) this.buildupFrame = requestAnimationFrame(tickBuildup);
     };
-    requestAnimationFrame(tickBuildup);
+    // Rendering follows browser frames. The activation sequence has its own clock.
+    this.buildupFrame = requestAnimationFrame(tickBuildup);
+    this.buildupTimer = setTimeout(() => {
+      if (this.stage !== 'buildup') return;
+      cancelAnimationFrame(this.buildupFrame);
+      if (window.CipherRing) window.CipherRing.buildupProgress = 1;
+      this.triggerBreakthrough();
+    }, buildupDuration);
   }
 
   // Stage 2: BREAKTHROUGH
@@ -259,7 +262,7 @@ class CipherDialer {
 
     // Transition to Stage 3: SUSTAINED ACTIVE after 600ms
     this.breakthroughTimer = setTimeout(() => {
-      this.enterSustainedActive();
+      if (this.stage === 'breakthrough') this.enterSustainedActive();
     }, 600);
   }
 
@@ -289,6 +292,7 @@ class CipherDialer {
   disengage() {
     // Clear any timers
     if (this.autoDialTimer) clearTimeout(this.autoDialTimer);
+    if (this.buildupFrame !== null) cancelAnimationFrame(this.buildupFrame);
     if (this.buildupTimer) clearTimeout(this.buildupTimer);
     if (this.breakthroughTimer) clearTimeout(this.breakthroughTimer);
     if (this.activeInterval) clearInterval(this.activeInterval);
