@@ -522,7 +522,7 @@
       ctx.fillStyle = 'rgba(72,227,210,0.035)'; ctx.fillRect(0, 0, W, W);
       if (S.stage === 'pending') {
         const g = ctx.createRadialGradient(c, c, 0, c, c, 150);
-        g.addColorStop(0, 'rgba(255,233,176,' + (0.10 + 0.06 * Math.sin(t / 300)).toFixed(3) + ')');
+        g.addColorStop(0, 'rgba(255,233,176,' + (0.045 + 0.025 * Math.sin(t / 300)).toFixed(3) + ')');
         g.addColorStop(1, 'rgba(255,233,176,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
         ctx.strokeStyle = 'rgba(255,233,176,' + (0.25 + 0.15 * Math.sin(t / 300)).toFixed(3) + ')'; ctx.lineWidth = 2;
