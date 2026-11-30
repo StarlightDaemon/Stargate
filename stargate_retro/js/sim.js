@@ -233,7 +233,8 @@ export function recall(slotIdx) {
 
   const waitLatch = () => {
     if (!recallRun || interlocked()) return;
-    if (state.latch && state.latch.destIdx === destIdx) {
+    // Keep a newly captured figure visible for one servo detent before striking.
+    if (state.latch?.destIdx === destIdx && now() - state.latch.at >= RECALL_RATIO_STEP_MS) {
       recallRun = null;
       if (strike()) {
         state.live = { ...state.live, source: 'recalled' };

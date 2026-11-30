@@ -14,6 +14,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 - `version.json` reformatted from a single line to the catalog's common shape: `version` and `model` at top level, with the former free-text `note` key renamed to `model` and its value kept verbatim (`v1.1.0 recall servo-retune fix by Claude Opus; original build by Claude Fable`). No date key existed, so no `built` field was added. Version value unchanged.
 
+### Recall timing, 2026-11-30
+
+- Keep the captured AFC latch visible for at least one 150 ms servo detent before
+  the automatic recall strike. Manual strike and the separate Energize control
+  retain their original timing.
+
 ### Browser icon compatibility — 2026-11-08
 
 **Performed by:** Codex maintenance session.

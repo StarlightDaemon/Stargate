@@ -121,11 +121,22 @@ async function qualify(browser, target) {
             // Each run starts with an empty saved-trace store.
             await page.evaluate(() => localStorage.clear());
             await page.reload({ waitUntil: "networkidle0" });
-            const bench = await page.evaluate(() => window.__augur.bench("all"));
-            result.viewports.push({ width, height, ...bench });
+            const { bench, latchToStrikeMs } = await page.evaluate(async () => {
+              const { sim, state } = window.__augur;
+              const latchToStrikeMs = [];
+              sim.onLog(entry => {
+                if (entry.msg.startsWith("SERVO RETUNE COMPLETE")) {
+                  latchToStrikeMs.push(state.live.at - state.latch.at);
+                }
+              });
+              return { bench: await window.__augur.bench("all"), latchToStrikeMs };
+            });
+            result.viewports.push({ width, height, ...bench, latchToStrikeMs });
             assert.deepEqual(bench.results.map(row => row.name), orderedNames);
             assert.equal(bench.total, 35);
             assert.equal(bench.pass, bench.total);
+            assert.equal(latchToStrikeMs.length, 1, "One successful recalled trace");
+            assert.ok(latchToStrikeMs[0] >= 150, "Recalled latch visible for a full servo detent");
             assert.ok(bench.results.every(row => row.pass === true));
             assert.equal(bench.results.at(-1).info, "", "Recall guard exercised a retained slot");
           } finally {
