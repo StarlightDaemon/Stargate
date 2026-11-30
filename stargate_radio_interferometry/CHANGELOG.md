@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Standalone preview fonts
+
+- Use the local font stacks already used by the published gallery. A delayed external font download could leave the console initialized while the browser continued waiting for the page to load.
+
 ### Shared source preview — 2026-11-08
 
 **Performed by:** Codex maintenance session.

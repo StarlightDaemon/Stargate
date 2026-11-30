@@ -86,6 +86,15 @@ function filesIn(directory) {
 async function render(browser, target, url, folder, label) {
   const context = await browser.createBrowserContext(), page = await context.newPage(), rows = [], errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  if (target.name === "stargate_radio_interferometry") {
+    const previewOrigin = new URL(url).origin;
+    page.on("request", request => {
+      const asset = new URL(request.url());
+      if (["http:", "https:"].includes(asset.protocol) && asset.origin !== previewOrigin) {
+        errors.push("Radio preview requested an external asset from " + asset.origin);
+      }
+    });
+  }
   try {
     for (const viewport of [{ width: 1920, height: 1080 }, { width: 3840, height: 2160 }]) {
       await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
