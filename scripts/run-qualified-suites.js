@@ -23,14 +23,28 @@ function scanFindings(value, prefix = "", findings = []) {
 }
 const valueAt = (value, dotted) => dotted.split(".").reduce((value, key) => value?.[key], value);
 const evidenceStatus = value => ["PASS", "FAIL", "ENVIRONMENT-BLOCKED"].includes(value) ? value : "UNVERIFIED";
-function originalStatuses(document, rows, contract) {
+function originalStatuses(document, rows, spec) {
+  const contract = spec.originalSuite;
   if (!contract) return [];
   const statuses = [];
-  if (Object.hasOwn(document, "originalSuiteStatus")) statuses.push({ location: "originalSuiteStatus", status: evidenceStatus(document.originalSuiteStatus) });
-  const sources = contract.at === "document" ? [document] : rows.filter(row => !contract.modes || contract.modes.includes(row.mode));
+  // A shared report's root describes multiple exhibits. Its original results belong to the labeled rows.
+  if (spec.kind === "report" && !spec.requireExhibit && contract.at !== "document" && Object.hasOwn(document, "originalSuiteStatus")) {
+    statuses.push({ location: "originalSuiteStatus", status: evidenceStatus(document.originalSuiteStatus) });
+  }
+  const originalModes = contract.modes || spec.modes;
+  if (spec.kind === "report" && contract.at !== "document") {
+    for (const mode of originalModes) {
+      if (rows.filter(row => row.mode === mode).length !== 1) {
+        statuses.push({ location: mode, status: "UNVERIFIED", reason: "Original mode result missing or duplicated" });
+      }
+    }
+  }
+  const sources = contract.at === "document" ? [document] : rows.filter(row => !originalModes || originalModes.includes(row.mode));
   for (const source of sources) {
     const location = (source.mode || "document") + "." + contract.path;
-    if (Object.hasOwn(source, "originalSuiteStatus")) { statuses.push({ location, status: evidenceStatus(source.originalSuiteStatus) }); continue; }
+    if (contract.path !== "originalSuiteStatus" && Object.hasOwn(source, "originalSuiteStatus")) {
+      statuses.push({ location: (source.mode || "document") + ".originalSuiteStatus", status: evidenceStatus(source.originalSuiteStatus) });
+    }
     const value = valueAt(source, contract.path);
     if (contract.kind === "status") statuses.push({ location, status: evidenceStatus(value) });
     else if (contract.kind === "suite-array") {
@@ -50,7 +64,7 @@ function originalStatuses(document, rows, contract) {
 function assessEvidence(document, spec, exhibit) {
   const errors = [], findings = [];
   if (!document || typeof document !== "object" || Array.isArray(document)) return { errors: ["Evidence must be a result object"], findings };
-  if (document.exhibit && document.exhibit !== exhibit) errors.push("Evidence belongs to another exhibit: " + document.exhibit);
+  if (document.exhibit && document.exhibit !== exhibit) return { errors: ["Evidence belongs to another exhibit: " + document.exhibit], findings, originalStatuses: [] };
   if (spec.kind === "status") {
     // Supplementary status contracts are explicit and never supply original-suite evidence.
     // Select the current result subtree so separately recorded historical failures stay historical.
@@ -72,10 +86,10 @@ function assessEvidence(document, spec, exhibit) {
   let rows;
   if (spec.kind === "mode") {
     rows = [document];
-    if (document.mode !== spec.mode) errors.push("Expected mode " + spec.mode + ", got " + document.mode);
+    if (document.mode !== spec.mode) return { errors: ["Expected mode " + spec.mode + ", got " + document.mode], findings, originalStatuses: [] };
   } else {
     if (!Array.isArray(document.results)) return { errors: ["Missing results array"], findings };
-    rows = document.results.filter(row => !row.exhibit || row.exhibit === exhibit);
+    rows = document.results.filter(row => row.exhibit === exhibit || (!spec.requireExhibit && !row.exhibit));
     for (const mode of spec.modes) if (rows.filter(row => row.mode === mode).length !== 1) errors.push("Expected exactly one " + mode + " result for " + exhibit);
   }
   for (const row of rows) {
@@ -83,8 +97,8 @@ function assessEvidence(document, spec, exhibit) {
     scanFindings(row, row.mode, findings);
   }
   // Root original-suite results are current; historicalServe is intentionally not scanned.
-  if (document.originalSuite) scanFindings(document.originalSuite, "originalSuite", findings);
-  return { errors, findings, originalStatuses: originalStatuses(document, rows, spec.originalSuite) };
+  if (!spec.requireExhibit && document.originalSuite) scanFindings(document.originalSuite, "originalSuite", findings);
+  return { errors, findings, originalStatuses: originalStatuses(document, rows, spec) };
 }
 function stopOwnedChild(child) {
   if (!child.pid) return;
@@ -130,22 +144,25 @@ async function executeStep(step, output) {
   return result;
 }
 function summarize(entry, executions, skippedSteps = []) {
-  const errors = [], findings = [], originalEvidence = [];
-  let environmentBlocked = false;
+  const failures = [], blockers = [], findings = [], originalEvidence = [];
   for (const execution of executions) {
-    if (execution.spawnError) { environmentBlocked = ["EACCES", "EPERM", "ENOENT"].includes(execution.spawnError.code); errors.push(execution.spawnError.message); }
-    if (execution.timedOut) errors.push(execution.id + " timed out");
-    if (execution.code !== 0) errors.push(execution.id + " exited " + execution.code);
+    const blockedSpawn = execution.spawnError && ["EACCES", "EPERM", "ENOENT"].includes(execution.spawnError.code);
+    const blockedStep = blockedSpawn || execution.artifacts.some(artifact => artifact.document?.status === "ENVIRONMENT-BLOCKED");
+    const stepErrors = blockedStep ? blockers : failures;
+    if (execution.spawnError) (blockedSpawn ? blockers : failures).push(execution.spawnError.message);
+    if (execution.timedOut) failures.push(execution.id + " timed out");
+    if (execution.code !== 0) stepErrors.push(execution.id + " exited " + execution.code);
     for (const artifact of execution.artifacts) {
-      if (artifact.error) { errors.push(artifact.source + ": " + artifact.error); continue; }
-      if (artifact.document && artifact.document.status === "ENVIRONMENT-BLOCKED") environmentBlocked = true;
+      if (artifact.error) { stepErrors.push(artifact.source + ": " + artifact.error); continue; }
       const assessment = assessEvidence(artifact.document, artifact, entry.exhibit);
-      errors.push(...assessment.errors.map(error => artifact.source + ": " + error));
+      const evidenceErrors = artifact.document?.status === "ENVIRONMENT-BLOCKED" ? blockers : failures;
+      evidenceErrors.push(...assessment.errors.map(error => artifact.source + ": " + error));
       findings.push(...assessment.findings.map(finding => ({ artifact: artifact.snapshot, ...finding })));
       originalEvidence.push(...(assessment.originalStatuses || []).map(status => ({ artifact: artifact.snapshot, ...status })));
     }
   }
-  const preservationStatus = errors.length ? environmentBlocked ? "ENVIRONMENT-BLOCKED" : "FAIL" : "PASS";
+  const errors = [...failures, ...blockers];
+  const preservationStatus = failures.length ? "FAIL" : blockers.length ? "ENVIRONMENT-BLOCKED" : "PASS";
   const functionalStatus = findings.some(finding => finding.kind === "functional") ? "FAIL" : "UNVERIFIED";
   const assertionFailure = findings.some(finding => finding.kind === "assertion");
   const originalSuiteStatus = originalEvidence.some(row => row.status === "FAIL") ? "FAIL"

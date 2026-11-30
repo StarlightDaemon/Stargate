@@ -6,11 +6,12 @@ function entry(name, steps, options = {}) {
   registry.push({ exhibit: "stargate_" + name, qualification: "pending", scope: "original-suite-preservation", ...options, steps });
 }
 function report(id, script, file, modes = MODES, options = {}) {
+  const { requireExhibit = false, ...stepOptions } = options;
   return { id, script: "scripts/" + script + ".js", args: [], timeoutMs: 600000,
-    evidence: [{ file, kind: "report", modes }], ...options };
+    evidence: [{ file, kind: "report", modes, requireExhibit }], ...stepOptions };
 }
-const pilotOriginal = report("pilot-original", "run-pilot-suites", "test/pilot-suites/report.json", [...MODES, "command"], { timeoutMs: 1200000 });
-const pilotBrowser = report("pilot-browser", "check-pilot-browsers", "test/pilot-browser/report.json", MODES, { timeoutMs: 600000 });
+const pilotOriginal = report("pilot-original", "run-pilot-suites", "test/pilot-suites/report.json", [...MODES, "command"], { timeoutMs: 1200000, requireExhibit: true });
+const pilotBrowser = report("pilot-browser", "check-pilot-browsers", "test/pilot-browser/report.json", MODES, { timeoutMs: 600000, requireExhibit: true });
 for (const name of ["aetheric_telegraph", "bathyscaphe_pilot"]) entry(name, [pilotOriginal, pilotBrowser], { qualification: "established" });
 entry("solarpunk_astra", [pilotBrowser,
   report("solarpunk-original", "check-solarpunk-original", "test/solarpunk-original/report.json")
@@ -148,7 +149,7 @@ for (const [name, id, job] of [
 ]) supplementary(name, { id, script: "scripts/check-" + id + ".js", args: [], timeoutMs: 1200000,
   evidence: ["deterministic", "browser"].map(file => ({ file: "test/" + id + "/" + file + ".json", kind: "status", statusPath: "status" })) }, job);
 for (const name of ["solarpunk_ecogrid", "seti_freeform"]) supplementary(name,
-  report("keyboard-interlocks", "check-keyboard-interlocks", "test/keyboard-interlocks/report.json", ["baseline", "repaired"]), 128827398337);
+  report("keyboard-interlocks", "check-keyboard-interlocks", "test/keyboard-interlocks/report.json", ["baseline", "repaired"], { requireExhibit: true }), 128827398337);
 supplementary("municipal_registry", { id: "municipal-regressions", script: "scripts/check-municipal-regressions.js", args: [], timeoutMs: 1200000,
   evidence: ["deterministic.status", "browser.repaired.status"].map(statusPath => ({ file: "test/municipal-regressions/report.json", kind: "status", statusPath })) });
 supplementary("blueprint_drafting", { id: "blueprint-drafting-contract", script: "scripts/check-blueprint-drafting-contract.js", args: [], timeoutMs: 1200000,

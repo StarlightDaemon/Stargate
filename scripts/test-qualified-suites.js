@@ -132,3 +132,68 @@ test("real owned children require fresh valid evidence, successful exit and boun
   statusExecution = await executeStep(statusStep("stale"), path.join(folder, "status-stale"));
   assert.equal(summarize(entry, [statusExecution]).status, "FAIL", "Supplementary status evidence must also be freshly rewritten");
 });
+test("declared original details take precedence over affirmative summary fields", () => {
+  const required = { ...spec, originalSuite: { kind: "suite-array", path: "suites", suites: ["a", "b"] } };
+  const summarizeSuites = (suites, summary = "PASS") => summarize(entry, [{ id: "fixture", code: 0, artifacts: [{ ...required,
+    document: { mode: "shared", status: "PASS", originalSuiteStatus: summary, suites } }] }]);
+  const a = { suite: "a", status: "PASS" }, b = { suite: "b", status: "PASS" };
+  for (const suites of [[a], [a, b, b], []]) {
+    const result = summarizeSuites(suites);
+    assert.equal(result.originalSuiteStatus, "UNVERIFIED");
+    assert.equal(result.status, "UNVERIFIED");
+  }
+  assert.equal(summarizeSuites([a, b]).originalSuiteStatus, "PASS");
+  assert.equal(summarizeSuites([a, b], "FAIL").originalSuiteStatus, "FAIL");
+  assert.equal(summarizeSuites([a, b], "UNVERIFIED").originalSuiteStatus, "UNVERIFIED");
+  assert.equal(summarizeSuites([a, { ...b, status: "FAIL" }]).originalSuiteStatus, "FAIL");
+  for (const contract of [
+    { kind: "status", path: "historical.status" },
+    { kind: "assertion-log", path: "lines", summary: "(\\d+) passed (\\d+) failed" }
+  ]) {
+    const assessment = assessEvidence({ mode: "shared", status: "PASS", originalSuiteStatus: "PASS",
+      historical: { status: "FAIL" }, lines: ["1 passed 1 failed"] }, { ...spec, originalSuite: contract }, entry.exhibit);
+    assert.ok(assessment.originalStatuses.some(row => row.status === "FAIL"));
+  }
+});
+
+test("shared pilot evidence requires one labeled row for each original mode", () => {
+  const target = getSuite("stargate_aetheric_telegraph"), pilot = target.steps.find(step => step.id === "pilot-original").evidence[0];
+  const summarizeReport = document => summarize(target, [{ id: "shared-checker", code: 0, artifacts: [{ ...pilot, document }] }]);
+  const labeled = pilot.modes.map(mode => ({ exhibit: target.exhibit, mode, status: "PASS" }));
+  const sibling = labeled.map(row => ({ ...row, exhibit: "stargate_bathyscaphe_pilot" }));
+  const anonymous = labeled.map(({ mode, status }) => ({ mode, status }));
+  for (const results of [anonymous, [...sibling, ...anonymous], [labeled[0]], [...labeled, labeled[0]]]) {
+    const result = summarizeReport({ originalSuiteStatus: "PASS", results });
+    assert.equal(result.status, "FAIL");
+    assert.equal(result.originalSuiteStatus, "UNVERIFIED");
+  }
+  assert.equal(summarizeReport({ results: [...labeled, ...sibling] }).originalSuiteStatus, "PASS");
+  const extraMode = { exhibit: target.exhibit, mode: "supplementary", status: "PASS", originalSuiteStatus: "UNVERIFIED" };
+  assert.equal(summarizeReport({ results: [...labeled, extraMode] }).originalSuiteStatus, "PASS");
+  // Existing dedicated checkers identify their target through the registered artifact path.
+  const single = { kind: "report", modes: pilot.modes, originalSuite: pilot.originalSuite };
+  const assessment = assessEvidence({ results: anonymous }, single, target.exhibit);
+  assert.deepEqual(assessment.errors, []);
+  assert.ok(assessment.originalStatuses.every(row => row.status === "PASS"));
+  for (const wrong of [{ exhibit: "other", mode: "shared" }, { mode: "wrong" }]) {
+    const result = summarize(entry, execution({ ...wrong, status: "PASS", originalSuiteStatus: "PASS" }));
+    assert.equal(result.originalSuiteStatus, "UNVERIFIED");
+  }
+});
+
+test("independent dispatcher errors override a blocked step in either execution order", () => {
+  const blocked = { id: "unavailable", code: null, spawnError: { code: "ENOENT", message: "runtime missing" },
+    artifacts: [{ ...spec, source: "blocked.json", error: "Missing or stale evidence" }] };
+  const failed = { id: "failed", code: 1, artifacts: [{ ...spec, source: "failed.json", error: "Missing or stale evidence" }] };
+  const envReport = { id: "env", code: 2, artifacts: [{ ...spec, document: { mode: "shared", status: "ENVIRONMENT-BLOCKED" } }] };
+  for (const unavailable of [blocked, envReport]) {
+    assert.equal(summarize(entry, [unavailable]).status, "ENVIRONMENT-BLOCKED");
+    for (const steps of [[unavailable, failed], [failed, unavailable]]) {
+      const result = summarize(entry, steps);
+      assert.equal(result.preservationStatus, "FAIL");
+      assert.equal(result.status, "FAIL");
+      assert.equal(result.operatorStatus, "UNVERIFIED");
+    }
+  }
+  assert.equal(summarize(entry, [{ ...envReport, timedOut: true }]).preservationStatus, "FAIL");
+});
