@@ -148,7 +148,7 @@
   }
   $('#symbol-palette').addEventListener('click',e=>{const b=e.target.closest('[data-sign]');if(b&&!b.disabled&&!auto)startLock(Number(b.dataset.sign));});
   $$('.preset').forEach(b=>b.addEventListener('click',()=>preset(b.dataset.route)));
-  $('#activate').addEventListener('click',activate);$('#disengage').addEventListener('click',()=>disengage());$('#ledger-disengage').addEventListener('click',()=>{disengage();showView('exchange');$('#disengage').focus();});
+  $('#activate').addEventListener('click',activate);$('#disengage').addEventListener('click',()=>disengage());$('#ledger-disengage').addEventListener('click',()=>{disengage();showView('exchange');$('#exchange-tab').focus();});
   $('#hold').addEventListener('click',()=>{hold=!hold;blocked=false;warningUntil=0;caption(hold?'Resting-soil hold engaged. Opening is blocked; disengage remains available.':'Resting-soil hold released. You may open a completed route.');render();});
   $('#audio').addEventListener('click',()=>{muted=!muted;if(muted)silence();else ensureAudio();save('loamwake.preferences.v1',{muted});updateAudio();});
   $('#home-link').addEventListener('click',e=>{e.preventDefault();showView('exchange');});
