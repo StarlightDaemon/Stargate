@@ -4,6 +4,10 @@ All notable changes to this build are documented here. Format follows Keep a Cha
 
 ## [Unreleased]
 
+### Stage appearance — 2026-11-30
+
+Shade the daylight behind the opening sashes during buildup to distinguish the petal flash. The original visual check had reported distances of 9.6 and 10.9 in the hosted comparisons (minimum 12). In local Chrome, the closest pair moved from 15.3 to 25.2, with all 42 original checks passing.
+
 ### Shared verification dependencies — 2026-11-08
 
 - Removed duplicate `puppeteer-core`, `pngjs` declarations in favor of the repository's locked development tools. Existing package commands and non-dependency metadata are unchanged; install the shared tools with `npm ci --ignore-scripts` at the repository root before browser verification.

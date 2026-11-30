@@ -910,6 +910,9 @@ function drawOculus(t) {
   }
   if (ph === 'buildup') {
     const p = clamp(e / (BUILDUP_MS / 1000), 0, 1);
+    // Shade the daylight behind the opening sashes so the petal flash reads clearly.
+    ctx.fillStyle = 'rgba(66, 69, 44, 0.08)';
+    ctx.fillRect(0, 0, W, H);
     // ripples travelling inward, tightening as the sap rises
     const spacing = 70 - 42 * p;
     const speed = 40 + 160 * p;
