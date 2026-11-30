@@ -18,6 +18,9 @@ async function close() {
   if (closing) return; closing = true;
   send({ type: "phase", phase: "vite-close", status: "START" });
   instance?.httpServer?.closeAllConnections?.();
+  // Closing the optimizer during a dependency transform can leave that request pending.
+  // Let the client crawl settle inside the parent's existing close deadline.
+  await instance?.environments?.client?.waitForRequestsIdle();
   await instance?.close();
   // Like the native Vite CLI, exit this owned process after its close API finishes.
   if (process.connected) process.send({ type: "closed" }, () => process.exit(0));
