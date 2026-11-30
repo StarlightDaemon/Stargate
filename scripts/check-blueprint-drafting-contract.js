@@ -119,6 +119,12 @@ async function main(args = process.argv.slice(2)) {
         assertDraft(ready, 8, false);
         assert.equal(await page.$eval("#address-buffer", node => node.textContent), expected);
         assert.equal(await page.$$eval("#lock-points-container > g", locks => locks.length), 8);
+        const clipped = await page.$$eval("#lock-points-container text", labels => labels.filter(label => {
+          const box = label.getBBox(), view = label.ownerSVGElement.viewBox.baseVal;
+          return box.x < view.x || box.x + box.width > view.x + view.width ||
+            box.y < view.y || box.y + box.height > view.y + view.height;
+        }).map(label => label.textContent));
+        assert.deepEqual(clipped, [], "All eight weld labels fit the drawing");
         await click(page, "#btn-engage");
         const approved = await state(page);
         assert.equal(approved.status, "APPROVED");

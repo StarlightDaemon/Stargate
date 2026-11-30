@@ -261,6 +261,15 @@ function drawLockPoint(index, symbol) {
     callout.appendChild(circle);
     
     lockPointsContainer.appendChild(callout);
+
+    // At the lateral locks, put the label above its leader and draw it inward.
+    const label = text.getBBox();
+    const viewport = svgGate.viewBox.baseVal;
+    if (label.x < viewport.x || label.x + label.width > viewport.x + viewport.width) {
+        text.setAttribute('text-anchor', xDir > 0 ? 'end' : 'start');
+        text.setAttribute('x', dx + textOffsetX);
+        text.setAttribute('y', dy - 6);
+    }
 }
 
 function checkFinalization() {
