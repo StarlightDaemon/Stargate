@@ -256,8 +256,15 @@ test:pilots compares the original suites against historical/shared handlers and
 also exercises their self-hosting test commands. Historical handlers are loaded
 read-only from baseline commit 8c3f718c3e31cd19c169c7cf87ab2feeee7242c1; use a full
 checkout containing that commit. They are never restored as active launchers.
-Solarpunk has historical changelog evidence but no original tracked executable
-suite; check-pilot-browsers.js supplies current supplementary interaction evidence.
+Solarpunk Astra's two original browser verifiers were recovered from its ignored
+verification directory. Run `node scripts/check-solarpunk-original.js` to replay
+the original assertions on legacy and shared loopback previews. Each execution uses
+a fresh evidence directory. The continuation runs only after the first process
+passes, and must append its nine observations to the first 25 in their original
+order. Original and portable hashes and record names are in
+`scripts/fixtures/solarpunk-astra/provenance.json`. Only listener, Chrome, evidence
+paths and continuation failure handling were adapted. The tracked preview image
+and operator status are preserved. Pilot browser checks provide separate evidence.
 
 The separate test:preview:handlers command tests request handlers without HTTP
 transport. It is supplementary evidence. It does not replace test:preview,

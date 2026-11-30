@@ -1,0 +1,48 @@
+{
+  "verify.cjs": {
+    "original": "3eae54e095dde241e962d76af8c49b272e60fa56622ba15e69bdc60f975f6257",
+    "portable": "97c9a213d81f18bd851777b9c883f0d3437c68762c2e43b6dfbe144b5398c1e7",
+    "records": [
+      "cold start",
+      "1080p scale and footer",
+      "4K scale and footer",
+      "manual union in motion",
+      "manual final sign never activates after 3.2 seconds",
+      "hold visibly and audibly blocks",
+      "buildup at 650ms",
+      "breakthrough time and sound",
+      "sustained active",
+      "cycle 1 dial-open-disengage",
+      "cycle 2 redial-open-disengage",
+      "preset first sign in motion",
+      "preset middle in motion",
+      "preset lands ready and never auto-fires after 3.2 seconds",
+      "buildup interruption remains idle after 8.25 seconds",
+      "disengage cancels preset midway",
+      "archive relation and bookmark filter",
+      "persistence survives reload with idle and hold released",
+      "alternate-view route and always reachable disengage",
+      "keyboard full dial and reduced-motion state visibility",
+      "390px mobile dial and disengage",
+      "malformed persistence recovers",
+      "stage screenshot RGB means",
+      "uncaught browser errors",
+      "preview dimensions"
+    ]
+  },
+  "finish.cjs": {
+    "original": "7c934faf5d378fa6ca573689110e02ad4501187cd180fe34e725d1bb0fd4053c",
+    "portable": "6621b6a8bf1e3b8cda199ca64f717ad10368a71f2fdeaf87df31236457677701",
+    "records": [
+      "390px mobile dial and disengage",
+      "mobile alternate view and disengage",
+      "malformed persistence recovers",
+      "all nine entries have valid links and backlinks",
+      "native controls and valid view semantics",
+      "unavailable persistence leaves dialing usable",
+      "preview dimensions",
+      "stage screenshot RGB means",
+      "uncaught browser errors"
+    ]
+  }
+}

@@ -10,7 +10,7 @@
     "activeTargets": 57,
     "registeredTargets": 47,
     "recordedHarnessPaths": 62,
-    "targetsWithoutRecordedOriginalHarness": 12
+    "targetsWithoutRecordedOriginalHarness": 11
   },
   "releaseGate": {
     "merge": "HOLD",
@@ -34,8 +34,7 @@
     "stargate_meridian_ring",
     "stargate_modern",
     "stargate_retro",
-    "stargate_rushlight_gemini",
-    "stargate_solarpunk_astra"
+    "stargate_rushlight_gemini"
   ],
   "targets": [
     {
@@ -2240,11 +2239,11 @@
     },
     {
       "exhibit": "stargate_solarpunk_astra",
-      "originalHarnessPresence": "absent",
+      "originalHarnessPresence": "recovered from the original ignored verification evidence",
       "originalSuiteAcceptance": "UNVERIFIED until explicit fresh original evidence, or FAIL where preserved failure is documented",
       "registration": {
         "qualification": "established",
-        "scope": "supplementary-only"
+        "scope": "original-suite-preservation"
       },
       "lastReported": {
         "exhibit": "stargate_solarpunk_astra",
@@ -2272,6 +2271,13 @@
           "artifacts": [
             "test/pilot-browser/report.json"
           ]
+        },
+        {
+          "command": "node scripts/check-solarpunk-original.js",
+          "qualification": "established",
+          "artifacts": [
+            "test/solarpunk-original/report.json"
+          ]
         }
       ],
       "supplementaryCommand": "node scripts/verify.js --exhibit stargate_solarpunk_astra --http --browser",
@@ -2280,6 +2286,10 @@
           "status": "UNVERIFIED",
           "reason": "Registration establishes routing only; inspect fresh execution evidence for success or failure."
         }
+      ],
+      "recoveredHarnessPaths": [
+        "scripts/fixtures/solarpunk-astra/verify.cjs",
+        "scripts/fixtures/solarpunk-astra/finish.cjs"
       ]
     },
     {

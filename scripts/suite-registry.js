@@ -12,7 +12,10 @@ function report(id, script, file, modes = MODES, options = {}) {
 const pilotOriginal = report("pilot-original", "run-pilot-suites", "test/pilot-suites/report.json", [...MODES, "command"], { timeoutMs: 1200000 });
 const pilotBrowser = report("pilot-browser", "check-pilot-browsers", "test/pilot-browser/report.json", MODES, { timeoutMs: 600000 });
 for (const name of ["aetheric_telegraph", "bathyscaphe_pilot"]) entry(name, [pilotOriginal, pilotBrowser], { qualification: "established" });
-entry("solarpunk_astra", [pilotBrowser], { qualification: "established", scope: "supplementary-only" });
+entry("solarpunk_astra", [pilotBrowser,
+  report("solarpunk-original", "check-solarpunk-original", "test/solarpunk-original/report.json")
+], { qualification: "established" });
+originalContract("stargate_solarpunk_astra", { kind: "suite-array", path: "suites", suites: ["verify.cjs", "finish.cjs"] }, "solarpunk-original");
 entry("bibliographic_depository", [report("bibliographic", "check-consolidation", "test/consolidation/report.json")], { qualification: "established" });
 for (const [name, id] of [["erebus_signal", "erebus"], ["reactor_criticality", "reactor"]]) {
   entry(name, [report(id, "check-" + id + "-security", "test/" + id + "-security/report.json")], { qualification: "established" });
