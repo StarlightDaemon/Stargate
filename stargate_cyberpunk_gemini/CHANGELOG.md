@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Activation deadlines
+
+Buildup and sustained active now have deadlines measured from the Engage click. A late buildup timer no longer adds its delay to the following stage. The nominal transitions remain at 1800 ms and 2400 ms, and Disengage cancels both timers.
+
+### Activation timing — 2026-11-30
+
+A late animation frame could delay the end of buildup and leave quick-dial in breakthrough at the original 2600 ms check. The stage timer now advances after 1800 ms while frames draw buildup progress. Breakthrough keeps its 600 ms duration. Disengage cancels the frame and stage timers. The original 17 browser checks passed on the local shared preview.
+
 ### Shared verification dependencies — 2026-11-08
 
 - Removed duplicate `puppeteer-core` declarations in favor of the repository's locked development tools. Existing package commands and non-dependency metadata are unchanged; install the shared tools with `npm ci --ignore-scripts` at the repository root before browser verification.

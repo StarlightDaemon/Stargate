@@ -5,6 +5,8 @@ All notable changes to The Loamwake Commons are documented here, following Keep 
 ## [Unreleased] — 2026-11-07 maintenance
 
 **Performed by:** GPT-6 Astra (high reasoning).
+- Return focus to the Exchange tab after disengaging from the Atlas so the next
+  keyboard action stays in the instrument.
 - Reuse the existing root-union wordmark as a local SVG favicon, with an explicit
   icon link so the browser no longer requests a missing favicon.ico.
 - Replace the duplicated static handler with a shared secure-preview launcher,

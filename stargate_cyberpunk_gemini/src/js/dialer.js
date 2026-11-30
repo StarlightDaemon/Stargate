@@ -24,6 +24,7 @@ class CipherDialer {
     this.isAutoDialing = false;
     this.autoDialTimer = null;
     this.buildupTimer = null;
+    this.buildupFrame = null;
     this.breakthroughTimer = null;
 
     // Safety Interlock: MUST default to RELEASED!
@@ -204,6 +205,20 @@ class CipherDialer {
 
     // Stage 1: BUILDUP (1800ms)
     this.stage = 'buildup';
+    const startBuildup = performance.now();
+    const buildupDuration = 1800;
+    const breakthroughDuration = 600;
+    // Schedule both boundaries at activation so a late first callback cannot shift the second.
+    this.buildupTimer = setTimeout(() => {
+      if (this.stage !== 'buildup') return;
+      cancelAnimationFrame(this.buildupFrame);
+      if (window.CipherRing) window.CipherRing.buildupProgress = 1;
+      this.triggerBreakthrough();
+    }, buildupDuration);
+    this.breakthroughTimer = setTimeout(() => {
+      if (this.stage === 'breakthrough') this.enterSustainedActive();
+    }, buildupDuration + breakthroughDuration);
+
     if (this.dom.gateContainer) {
       this.dom.gateContainer.className = 'gate-buildup';
     }
@@ -218,23 +233,16 @@ class CipherDialer {
     this.updateUI();
 
     // Progress tick for buildup
-    const startBuildup = performance.now();
-    const buildupDuration = 1800;
-
     const tickBuildup = () => {
       if (this.stage !== 'buildup') return;
       const elapsed = performance.now() - startBuildup;
       const progress = Math.min(1.0, elapsed / buildupDuration);
       if (window.CipherRing) window.CipherRing.buildupProgress = progress;
 
-      if (elapsed < buildupDuration) {
-        requestAnimationFrame(tickBuildup);
-      } else {
-        // Stage 2: BREAKTHROUGH (600ms)
-        this.triggerBreakthrough();
-      }
+      if (elapsed < buildupDuration) this.buildupFrame = requestAnimationFrame(tickBuildup);
     };
-    requestAnimationFrame(tickBuildup);
+    // Rendering follows browser frames. The activation sequence has its own clock.
+    this.buildupFrame = requestAnimationFrame(tickBuildup);
   }
 
   // Stage 2: BREAKTHROUGH
@@ -256,11 +264,6 @@ class CipherDialer {
     if (window.AppLogger) window.AppLogger.log('BREACH', 'STAGE 2/3: PERIMETER BREACH ACHIEVED // APERTURE OPENED');
 
     this.updateUI();
-
-    // Transition to Stage 3: SUSTAINED ACTIVE after 600ms
-    this.breakthroughTimer = setTimeout(() => {
-      this.enterSustainedActive();
-    }, 600);
   }
 
   // Stage 3: SUSTAINED ACTIVE
@@ -289,6 +292,7 @@ class CipherDialer {
   disengage() {
     // Clear any timers
     if (this.autoDialTimer) clearTimeout(this.autoDialTimer);
+    if (this.buildupFrame !== null) cancelAnimationFrame(this.buildupFrame);
     if (this.buildupTimer) clearTimeout(this.buildupTimer);
     if (this.breakthroughTimer) clearTimeout(this.breakthroughTimer);
     if (this.activeInterval) clearInterval(this.activeInterval);

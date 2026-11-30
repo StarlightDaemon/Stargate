@@ -161,9 +161,9 @@ function handleSymbolSelect(symbol, btnElement) {
 async function handleQuickDial(sequence) {
     if (isConnected || isDialing) return;
     
-    // Reset safely without triggering disengage audio or clearing isDialing
-    isConnected = false;
-    currentAddress = [];
+    // Disengage replaces the buffer. Only this preset may finish drafting it.
+    const presetAddress = [];
+    currentAddress = presetAddress;
     updateBufferDisplay();
     lockPointsContainer.innerHTML = '';
     drawingStatus.textContent = "DRAFT";
@@ -182,7 +182,6 @@ async function handleQuickDial(sequence) {
     btnEngage.disabled = true;
     
     for (let i = 0; i < sequence.length; i++) {
-        if (!isDialing) break; // Interrupted by disengage
         const symbol = sequence[i];
         
         // Find button
@@ -199,11 +198,12 @@ async function handleQuickDial(sequence) {
         playDraftingSound();
         
         await new Promise(r => setTimeout(r, 400));
+        if (currentAddress !== presetAddress) return;
     }
     
     if (isDialing && currentAddress.length === MAX_ADDRESS_LENGTH) {
         btnEngage.disabled = false;
-        checkFinalization();
+        updateReviewStatus();
     }
     isDialing = false;
 }
@@ -261,6 +261,15 @@ function drawLockPoint(index, symbol) {
     callout.appendChild(circle);
     
     lockPointsContainer.appendChild(callout);
+
+    // At the lateral locks, put the label above its leader and draw it inward.
+    const label = text.getBBox();
+    const viewport = svgGate.viewBox.baseVal;
+    if (label.x < viewport.x || label.x + label.width > viewport.x + viewport.width) {
+        text.setAttribute('text-anchor', xDir > 0 ? 'end' : 'start');
+        text.setAttribute('x', dx + textOffsetX);
+        text.setAttribute('y', dy - 6);
+    }
 }
 
 function checkFinalization() {
@@ -326,18 +335,14 @@ function disengage(playSound = true) {
     }
 }
 
-// Watch Review Hold toggle to allow finalization if disabled after dialing
-toggleReviewHold.addEventListener('change', () => {
-    if (!toggleReviewHold.checked && currentAddress.length === MAX_ADDRESS_LENGTH && isConnected) {
-        // Just remove the alert text if it was held, though actually it doesn't finalize automatically unless click engage
-    } else if (toggleReviewHold.checked && currentAddress.length === MAX_ADDRESS_LENGTH && !isConnected) {
-        drawingStatus.textContent = "REVIEW HOLD";
-        drawingStatus.style.color = "var(--alert-color)";
-    } else if (!toggleReviewHold.checked && currentAddress.length === MAX_ADDRESS_LENGTH && !isConnected) {
-        drawingStatus.textContent = "DRAFT";
-        drawingStatus.style.color = "var(--line-color)";
-    }
-});
+function updateReviewStatus() {
+    if (isConnected || currentAddress.length !== MAX_ADDRESS_LENGTH) return;
+    const held = toggleReviewHold.checked;
+    drawingStatus.textContent = held ? "REVIEW HOLD" : "DRAFT";
+    drawingStatus.style.color = held ? "var(--alert-color)" : "var(--line-color)";
+}
+
+toggleReviewHold.addEventListener('change', updateReviewStatus);
 
 // Run Init
 document.addEventListener('DOMContentLoaded', init);

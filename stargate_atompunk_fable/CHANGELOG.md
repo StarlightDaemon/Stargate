@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Buildup visibility
+
+Give the buildup aperture a faint steady teal field under its expanding glow. The onset of excitation now stays visible even at the dimmest part of the pulse.
+
+### Stage appearance — 2026-11-30
+
+Reduce the centre glow while the address is pending. The outer pulse still signals readiness. On local Chrome the original aperture luminance check moved from 45.3 to 41.3 (required below 45), and all 104 original checks passed.
+
 ### Shared verification dependencies — 2026-11-08
 
 - Removed duplicate `puppeteer-core`, `pngjs` declarations in favor of the repository's locked development tools. Existing package commands and non-dependency metadata are unchanged; install the shared tools with `npm ci --ignore-scripts` at the repository root before browser verification.

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Weld label placement
+
+- Side-facing weld labels now turn inward above their leader when the measured text would cross the drawing edge. The eight lock positions and drawing scale are preserved.
+
+### Cancel and restart a site plan
+
+- A cancelled preset stops drawing into the next address. Choosing another plan immediately after Cancel now produces exactly its eight symbols and eight lock marks.
+
+### Explicit preset approval
+
+- Completing a site plan now leaves the eight-symbol address ready for APPROVE / ENGAGE. Releasing a review hold also leaves the terminal waiting for that action. The operator reference now names this step for both manual and preset addresses.
+
 ### Shared source preview — 2026-11-08
 
 **Performed by:** Codex maintenance session.

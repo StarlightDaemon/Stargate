@@ -106,6 +106,32 @@ async function main(args = process.argv.slice(2)) {
           assertDraft(await state(page), 8, true);
           await holdReleaseEngage(page, viewport.height + "p-manual-" + cadenceMs + "ms", result);
         }
+        // Restart during the first preset's 400ms gap. Only the new plan may append glyphs.
+        await click(page, ".qd-btn");
+        assert.ok((await state(page)).count < 8);
+        await click(page, "#btn-disengage");
+        const secondPlan = "#qd-tier1 .qd-btn:nth-child(2)";
+        const expected = await page.$eval(secondPlan + " span:last-child", span => span.textContent.slice(1, -1));
+        await click(page, secondPlan);
+        await page.waitForFunction(() => !document.getElementById("btn-engage").disabled, { timeout: 10000 });
+        await delay(500);
+        const ready = await state(page);
+        assertDraft(ready, 8, false);
+        assert.equal(await page.$eval("#address-buffer", node => node.textContent), expected);
+        assert.equal(await page.$$eval("#lock-points-container > g", locks => locks.length), 8);
+        const clipped = await page.$$eval("#lock-points-container text", labels => labels.filter(label => {
+          const box = label.getBBox(), view = label.ownerSVGElement.viewBox.baseVal;
+          return box.x < view.x || box.x + box.width > view.x + view.width ||
+            box.y < view.y || box.y + box.height > view.y + view.height;
+        }).map(label => label.textContent));
+        assert.deepEqual(clipped, [], "All eight weld labels fit the drawing");
+        await click(page, "#btn-engage");
+        const approved = await state(page);
+        assert.equal(approved.status, "APPROVED");
+        assert.equal(approved.active, true);
+        await click(page, "#btn-disengage");
+        assertDraft(await state(page), 0, false);
+        result.cycles.push({ cycle: viewport.height + "p-preset-unheld", ready, approved, currentContractStatus: "PASS" });
         // Also qualify the held preset path used by the historical failing suites.
         await click(page, ".slider"); await click(page, ".qd-btn");
         await page.waitForFunction(() => document.getElementById("drawing-status").textContent === "REVIEW HOLD", { timeout: 10000 });
@@ -115,7 +141,7 @@ async function main(args = process.argv.slice(2)) {
       } finally { await context.close(); }
     }
     assert.deepEqual(result.pageErrors, []); assert.deepEqual(result.resources, []);
-    assert.equal(result.cycles.length, 8, "Six manual and two preset pointer cycles");
+    assert.equal(result.cycles.length, 10, "Six manual and four preset pointer cycles");
     assert.deepEqual(Object.fromEntries(SOURCE_FILES.map(file => [file, hash(file)])), sources, "Source, original suites and operator warning unchanged");
     result.status = "PASS"; result.currentContractStatus = "PASS";
   } catch (error) { result.status = "FAIL"; result.currentContractStatus = "FAIL"; result.error = error.stack; process.exitCode = 1; }

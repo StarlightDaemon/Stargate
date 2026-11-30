@@ -9,7 +9,29 @@ Exhibit application code remains independent; these tools are never browser
 dependencies and are not copied into the Pages site. The flagship retains its
 own package installation and build workflow.
 
-## Current rollout status
+## Release review on 2026-11-30
+
+The shared preview serves all 33 original launchers, three additional launchers
+and seven package entry points. All five active build commands compiled locally.
+The two draft branches account for all 17 critical and high dependency alerts on
+main. Twelve affected lockfile entries were removed and five were patched.
+The 15 affected package scopes and shared tools passed full dependency audits.
+
+The 1080p and 4K layout review covered all 57 active exhibits using the local
+fonts available to the published gallery. No horizontal document overflow was
+observed. Drafting's right-side labels now fit the drawing and a cancelled preset
+cannot append symbols to the next address. Retro's tracked bench has 35 ordered
+checks for geometry, manual dialing, recall and interlocks at each size.
+
+The original Lantern heading, Drafting automatic activation, Blueprint Alpha
+activation timing and Synchrotron version assertions still have documented
+failures. Lantern's 24 stage checks and 185 closeout checks now pass on both
+serving paths. The current staged dialing contracts pass. Eight exhibits still
+lack a recovered executable original. Review the latest draft checks, including
+their individual original-suite results, before a release decision. Personal
+visual, dialing and sound acceptance remains with the operator.
+
+## Rollout checkpoint from 2026-11-08
 
 Checkpoint, 2026-11-08: all 33 original scoped server launchers have migrated to
 shared serving, together with the additional Cyberpunk Fable, Steampunk Fable
@@ -152,9 +174,10 @@ staged presets without auto-fire and cancellation followed by 8.25 idle seconds.
 The original suite records booleans without a failing exit; the adapter enforces
 every result. It borrows the existing qualified Blueprint browser dependency
 without changing the target's dependencies. The original suite and application
-files remain unchanged. Favicon 404 and displayed v1.1.0 versus metadata1.1.1
-remain existing observations; preservation is not full operator acceptance.
-Twenty-five original active server implementations remain.
+files remain unchanged. That checkpoint recorded a favicon 404 and a version mismatch. The current
+display and metadata agree on v1.1.1. The original attribution assertion pins
+v1.1.0 and still fails on both preview paths. Twenty-five original launchers
+remained at this stage of the November 8 rollout.
 
 ## Preview one exhibit
 
@@ -256,8 +279,23 @@ test:pilots compares the original suites against historical/shared handlers and
 also exercises their self-hosting test commands. Historical handlers are loaded
 read-only from baseline commit 8c3f718c3e31cd19c169c7cf87ab2feeee7242c1; use a full
 checkout containing that commit. They are never restored as active launchers.
-Solarpunk has historical changelog evidence but no original tracked executable
-suite; check-pilot-browsers.js supplies current supplementary interaction evidence.
+Solarpunk Astra's two original browser verifiers were recovered from its ignored
+verification directory. Run `node scripts/check-solarpunk-original.js` to replay
+the original assertions on legacy and shared loopback previews. Each execution uses
+a fresh evidence directory. The continuation runs only after the first process
+passes, and must append its nine observations to the first 25 in their original
+order. Original and portable hashes and record names are in
+`scripts/fixtures/solarpunk-astra/provenance.json`. Only listener, Chrome, evidence
+paths and continuation failure handling were adapted. The tracked preview image
+and operator status are preserved. Pilot browser checks provide separate evidence.
+
+Lowmagic Gemini and Rushlight Gemini each have a recovered original browser suite.
+Run `node scripts/check-recovered-originals.js stargate_lowmagic_gemini` or
+`node scripts/check-recovered-originals.js stargate_rushlight_gemini` to replay
+that exhibit on the shared preview. The runner verifies the portable fixture hash,
+process exit, original completion marker, failure log and fresh 800 × 450 PNG.
+Each fixture's provenance file records both the original and portable hashes.
+Lowmagic's existing cancellation checks retain their separate evidence.
 
 The separate test:preview:handlers command tests request handlers without HTTP
 transport. It is supplementary evidence. It does not replace test:preview,

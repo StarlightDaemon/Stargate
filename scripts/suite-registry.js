@@ -6,13 +6,17 @@ function entry(name, steps, options = {}) {
   registry.push({ exhibit: "stargate_" + name, qualification: "pending", scope: "original-suite-preservation", ...options, steps });
 }
 function report(id, script, file, modes = MODES, options = {}) {
+  const { requireExhibit = false, ...stepOptions } = options;
   return { id, script: "scripts/" + script + ".js", args: [], timeoutMs: 600000,
-    evidence: [{ file, kind: "report", modes }], ...options };
+    evidence: [{ file, kind: "report", modes, requireExhibit }], ...stepOptions };
 }
-const pilotOriginal = report("pilot-original", "run-pilot-suites", "test/pilot-suites/report.json", [...MODES, "command"], { timeoutMs: 1200000 });
-const pilotBrowser = report("pilot-browser", "check-pilot-browsers", "test/pilot-browser/report.json", MODES, { timeoutMs: 600000 });
+const pilotOriginal = report("pilot-original", "run-pilot-suites", "test/pilot-suites/report.json", [...MODES, "command"], { timeoutMs: 1200000, requireExhibit: true });
+const pilotBrowser = report("pilot-browser", "check-pilot-browsers", "test/pilot-browser/report.json", MODES, { timeoutMs: 600000, requireExhibit: true });
 for (const name of ["aetheric_telegraph", "bathyscaphe_pilot"]) entry(name, [pilotOriginal, pilotBrowser], { qualification: "established" });
-entry("solarpunk_astra", [pilotBrowser], { qualification: "established", scope: "supplementary-only" });
+entry("solarpunk_astra", [pilotBrowser,
+  report("solarpunk-original", "check-solarpunk-original", "test/solarpunk-original/report.json")
+], { qualification: "established" });
+originalContract("stargate_solarpunk_astra", { kind: "suite-array", path: "suites", suites: ["verify.cjs", "finish.cjs"] }, "solarpunk-original");
 entry("bibliographic_depository", [report("bibliographic", "check-consolidation", "test/consolidation/report.json")], { qualification: "established" });
 for (const [name, id] of [["erebus_signal", "erebus"], ["reactor_criticality", "reactor"]]) {
   entry(name, [report(id, "check-" + id + "-security", "test/" + id + "-security/report.json")], { qualification: "established" });
@@ -37,8 +41,7 @@ for (const [group, names] of Object.entries(groups)) for (const name of names) {
   const exhibit = "stargate_" + name;
   entry(name, [{ id: group + "-" + name, script: "scripts/check-" + group + "-security.js",
     args: group === "instrument" ? ["--exhibit", exhibit] : [exhibit], timeoutMs: 1200000,
-    evidence: MODES.map(mode => ({ file: "test/" + group + "-security/" + exhibit + "/" + mode + "/result.json", kind: "mode", mode })) }],
-  name === "lowmagic_gemini" ? { scope: "supplementary-only" } : {});
+    evidence: MODES.map(mode => ({ file: "test/" + group + "-security/" + exhibit + "/" + mode + "/result.json", kind: "mode", mode })) }]);
 }
 // Each contract points to original-suite evidence, independently of the enclosing
 // HTTP/browser report status. Missing or diagnostic evidence cannot become PASS.
@@ -65,6 +68,13 @@ for (const [name, suites] of Object.entries(multiSuites)) originalContract("star
 // Erebus' original logs are observations. Its adapter's additional predicates
 // remain useful evidence, but do not create original-suite assertions.
 registry.find(item => item.exhibit === "stargate_erebus_signal").scope = "original-observational-harness";
+for (const [name, id, file] of [["lowmagic_gemini", "lowmagic-original", "e2e_verify.mjs"], ["rushlight_gemini", "rushlight-original", "run-test-suite.js"]]) {
+  const exhibit = "stargate_" + name;
+  const step = report(id, "check-recovered-originals", "test/" + id + "/report.json", ["shared"], { args: [exhibit], requireExhibit: true });
+  if (name === "lowmagic_gemini") registry.find(item => item.exhibit === exhibit).steps.push(step);
+  else entry(name, [step], { qualification: "established" });
+  originalContract(exhibit, { kind: "suite-array", path: "suites", suites: [file] }, id);
+}
 const packageSuites = {
   cathedral_oculus: ["tests/verify.js"], mastering_suite: ["test_suite.js"],
   blueprint_drafting: ["test.js", "test_fix.js", "run_tests_with_vite.js"], orthographic_cad: ["tests/e2e.test.mjs"],
@@ -82,6 +92,7 @@ function remainingStep(name, mode, original = false) {
     evidence: [{ file: "test/remaining-harnesses/" + exhibit + "/result.json", kind: "mode", mode,
       ...(original ? { originalSuite: { kind: "status", path: "originalSuiteStatus" } } : {}) }] };
 }
+entry("retro", [{ ...remainingStep("retro", "shared", true), qualification: "established" }], { qualification: "established" });
 for (const name of ["celestial_astrolabe", "darkpool_router", "lumina_grove", "high_scifi"]) {
   entry(name, [remainingStep(name, "shared", true)], ["celestial_astrolabe", "high_scifi"].includes(name) ? { scope: "supplementary-only" } : {});
 }
@@ -145,7 +156,7 @@ for (const [name, id, job] of [
 ]) supplementary(name, { id, script: "scripts/check-" + id + ".js", args: [], timeoutMs: 1200000,
   evidence: ["deterministic", "browser"].map(file => ({ file: "test/" + id + "/" + file + ".json", kind: "status", statusPath: "status" })) }, job);
 for (const name of ["solarpunk_ecogrid", "seti_freeform"]) supplementary(name,
-  report("keyboard-interlocks", "check-keyboard-interlocks", "test/keyboard-interlocks/report.json", ["baseline", "repaired"]), 128827398337);
+  report("keyboard-interlocks", "check-keyboard-interlocks", "test/keyboard-interlocks/report.json", ["baseline", "repaired"], { requireExhibit: true }), 128827398337);
 supplementary("municipal_registry", { id: "municipal-regressions", script: "scripts/check-municipal-regressions.js", args: [], timeoutMs: 1200000,
   evidence: ["deterministic.status", "browser.repaired.status"].map(statusPath => ({ file: "test/municipal-regressions/report.json", kind: "status", statusPath })) });
 supplementary("blueprint_drafting", { id: "blueprint-drafting-contract", script: "scripts/check-blueprint-drafting-contract.js", args: [], timeoutMs: 1200000,

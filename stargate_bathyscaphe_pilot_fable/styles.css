@@ -325,6 +325,8 @@ body[data-phase="active"] #ocean-bg { filter: brightness(1.15) saturate(1.2); }
 body[data-phase="breakthrough"] #stage::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 30;
   background: radial-gradient(circle at 50% 45%, #fff 0%, color-mix(in srgb, var(--accent2) 60%, transparent) 25%, transparent 60%);
+  /* Add the flash to existing light so the white sphere rim stays white. */
+  mix-blend-mode: screen;
   animation: flash .9s ease-out forwards;
 }
 @keyframes flash { from { opacity: .9; } to { opacity: 0; } }

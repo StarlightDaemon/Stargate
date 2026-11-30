@@ -11,9 +11,9 @@ function fixture(hang, failListen = false) {
   fs.mkdirSync(path.join(folder, "dist/node"), { recursive: true });
   fs.writeFileSync(path.join(folder, "dist/node/index.js"),
     "import fs from 'node:fs'; import path from 'node:path';\n" +
-    "export async function createServer(config) { let cleared=false; fs.writeFileSync(path.join(path.dirname(config.cacheDir),'owned-pid.json'),JSON.stringify(process.pid)); return {\n" +
-    "httpServer:{address:()=>({address:'127.0.0.1',port:12345}),closeAllConnections(){cleared=true}},\n" +
-    "listen:async()=>{" + (failListen ? "throw new Error('Controlled Vite listen failure');" : "") + "},close:async()=>{ fs.writeFileSync(path.join(path.dirname(config.cacheDir),'close-called.json'),JSON.stringify({cleared}));" +
+    "export async function createServer(config) { let cleared=false, drained=false; fs.writeFileSync(path.join(path.dirname(config.cacheDir),'owned-pid.json'),JSON.stringify(process.pid)); return {\n" +
+    "environments:{client:{async waitForRequestsIdle(){await new Promise(r=>setImmediate(r));drained=true}}},httpServer:{address:()=>({address:'127.0.0.1',port:12345}),closeAllConnections(){cleared=true}},\n" +
+    "listen:async()=>{" + (failListen ? "throw new Error('Controlled Vite listen failure');" : "") + "},close:async()=>{ " + (failListen ? "" : "if (!drained) throw Error('Dependency transform still pending');") + " fs.writeFileSync(path.join(path.dirname(config.cacheDir),'close-called.json'),JSON.stringify({cleared}));" +
     (hang ? "await new Promise(()=>{});" : "") + "} }; }\n");
   return { folder, packageFile };
 }

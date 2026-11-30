@@ -1,5 +1,9 @@
 # Changelog — DSV-7 Cerulean Lantern Pilot Console
 
+## Stage appearance — 2026-11-30
+
+Composite the cyan breakthrough flash with screen blending so it preserves the white sphere rim. The original bracketed stage suite moved from 23/24 to 24/24 on local Chrome. Near-white rim samples rose from 0% to 99% during breakthrough, with 0% at buildup and active. The historical changelog heading discrepancy is separate.
+
 ## Shared verification dependencies — 2026-11-08
 
 - Removed duplicate `puppeteer` declarations in favor of the repository's locked development tools. Package commands and non-dependency metadata are preserved; install shared tools with `npm ci --ignore-scripts` at the repository root before browser verification.
